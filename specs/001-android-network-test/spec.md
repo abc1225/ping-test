@@ -5,6 +5,14 @@
 **Status**: Draft  
 **Input**: User description: 按照用户描述开发一个安卓平台的网络测试工具。支持 Ping 测试和 Traceroute 测试。
 
+## Clarifications
+
+### Session 2026-04-30
+
+- Q: Should the app persist test history for later review? → A: Persist last 50 test results locally for review and comparison
+- Q: How should test results be presented to the user? → A: List-based structured text table display for both ping and traceroute results
+- Q: Should the tool support IPv6 addresses? → A: No IPv6 support; IPv4 only
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Run Ping Test (Priority: P1)
@@ -54,6 +62,21 @@ As a user, I want to navigate from a main menu to either the ping test or tracer
 
 ---
 
+### User Story 4 - View Test History (Priority: P3)
+
+As a user, I want to view my past test results so that I can compare network performance over time or reference previous diagnostic findings.
+
+**Why this priority**: Test history adds value for users who need to track network changes but is not essential for the core diagnostic functionality.
+
+**Independent Test**: Can be fully tested by running a test, verifying it appears in the history, and confirming that the oldest result is removed when 51 tests have been performed.
+
+**Acceptance Scenarios**:
+
+1. **Given** the user has completed at least one test, **When** they open the test history, **Then** they see a list of past test results with target address, test type, timestamp, and key summary metrics
+2. **Given** the user has 50 stored test results, **When** they complete another test, **Then** the new result is added and the oldest result is automatically removed
+
+---
+
 ### Edge Cases
 
 - What happens when the user enters an invalid IP address or domain name? The app should display an error message and not attempt the test.
@@ -74,18 +97,22 @@ As a user, I want to navigate from a main menu to either the ping test or tracer
 - **FR-006**: System MUST use 20 as the default number of ping attempts
 - **FR-007**: System MUST allow the user to customize the number of ping attempts
 - **FR-008**: System MUST allow the user to select infinite ping test mode
-- **FR-009**: System MUST display ping test results including minimum latency, maximum latency, average latency, and packet loss percentage after test completion
-- **FR-010**: System MUST dynamically update and display each hop's IP address and latency information during a traceroute test as results are received
-- **FR-011**: System MUST automatically end the traceroute test when the target address is reached and display the final results
+- **FR-009**: System MUST display ping test results in a structured list/table format including minimum latency, maximum latency, average latency, and packet loss percentage after test completion
+- **FR-010**: System MUST dynamically update and display each hop's IP address and latency information in a structured list/table format during a traceroute test as results are received
+- **FR-011**: System MUST automatically end the traceroute test when the target address is reached and display the final results in a structured list/table format
 - **FR-012**: System MUST validate user input for IP addresses and domain names before initiating any test
 - **FR-013**: System MUST display clear error messages when the target is unreachable or input is invalid
 - **FR-014**: System MUST allow the user to manually stop an infinite ping test and display partial results
+- **FR-015**: System MUST persist the most recent 50 test results locally for later review
+- **FR-016**: System MUST provide a history view where users can browse past test results in a structured list/table format
+- **FR-017**: System MUST limit traceroute tests to a maximum of 30 hops
 
 ### Key Entities
 
 - **Ping Test Result**: Represents the outcome of a ping test, containing the target address, total attempts, successful replies, minimum/maximum/average latency, and packet loss percentage
 - **Traceroute Hop**: Represents a single hop in a traceroute test, containing the hop sequence number, IP address (or timeout indicator), and round-trip time(s)
 - **Traceroute Result**: Represents the complete outcome of a traceroute test, containing the target address, ordered list of hops, and completion status (reached destination, timed out, or manually stopped)
+- **Test History**: A local collection storing up to 50 most recent test records (ping and traceroute), each containing the test type, target address, timestamp, and key summary metrics. Oldest records are automatically removed when the limit is exceeded.
 
 ## Success Criteria *(mandatory)*
 
@@ -105,5 +132,4 @@ As a user, I want to navigate from a main menu to either the ping test or tracer
 - Network connectivity is assumed to be available when tests are initiated; lack of connectivity will be detected and reported
 - The tool targets Android API level 21 (Lollipop) or above for broad device compatibility
 - Ping and traceroute operations use standard ICMP-based protocols where available on Android
-- For traceroute, the maximum number of hops defaults to 30 (standard convention) if not otherwise specified
-- Infinite ping mode can be stopped by a user action (e.g., tapping a stop button); the app retains control to end the test
+- The tool supports IPv4 addresses only; IPv6 is out of scope
