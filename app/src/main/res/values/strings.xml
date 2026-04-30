@@ -1,3 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">ping</string>
+    <string name="app_name">Network Test</string>
+    <string name="app_title">Network Test</string>
+    <string name="ping_test">Ping Test</string>
+    <string name="traceroute_test">Traceroute</string>
+    <string name="test_history">Test History</string>
+
+    <!-- Ping Test -->
+    <string name="enter_target">Enter IP address or domain</string>
+    <string name="ping_count">Ping Count</string>
+    <string name="infinite_mode">Infinite</string>
+    <string name="start_test">Start Test</string>
+    <string name="stop_test">Stop</string>
+    <string name="test_running">Test in progress…</string>
+    <string name="test_complete">Test Complete</string>
+    <string name="target_address">Target</string>
+    <string name="min_latency">Min</string>
+    <string name="max_latency">Max</string>
+    <string name="avg_latency">Avg</string>
+    <string name="packet_loss">Packet Loss</string>
+    <string name="total_attempts">Attempts</string>
+    <string name="successful_replies">Replies</string>
+
+    <!-- Traceroute -->
+    <string name="hop_number">Hop</string>
+    <string name="hop_address">Address</string>
+    <string name="hop_rtt">RTT</string>
+    <string name="reached_destination">Destination Reached</string>
+    <string name="traceroute_incomplete">Timed Out</string>
+    <string name="total_hops">Total Hops</string>
+
+    <!-- History -->
+    <string name="no_history">No test history yet</string>
+    <string name="history_title">Test History</string>
+
+    <!-- Errors -->
+    <string name="error_invalid_target">Invalid target address. Enter a valid IPv4 address or domain name.</string>
+    <string name="error_no_network">No network connection. Please check your connection and try again.</string>
+    <string name="error_unreachable">Target host is unreachable.</string>
+    <string name="error_traceroute_timeout">Traceroute timed out before reaching destination.</string>
 </resources>

@@ -23,11 +23,11 @@
 
 **Purpose**: Android project structure, Gradle configuration, dependencies
 
-- [ ] T001 Create Android project structure per plan.md with app module and source directories
-- [ ] T002 [P] Configure `build.gradle.kts` with Kotlin 1.9+, Android SDK 34, minSdk 21
-- [ ] T003 [P] Add dependencies in `build.gradle.kts`: AndroidX Core, Navigation, Room, Coroutines, Coroutines-Android
-- [ ] T004 [P] Add test dependencies in `build.gradle.kts`: JUnit 4, Espresso, MockK
-- [ ] T005 Configure `AndroidManifest.xml` with INTERNET and ACCESS_NETWORK_STATE permissions
+- [x] T001 Create Android project structure per plan.md with app module and source directories
+- [x] T002 [P] Configure `build.gradle.kts` with Kotlin 1.9+, Android SDK 34, minSdk 21
+- [x] T003 [P] Add dependencies in `build.gradle.kts`: AndroidX Core, Navigation, Room, Coroutines, Coroutines-Android
+- [x] T004 [P] Add test dependencies in `build.gradle.kts`: JUnit 4, Espresso, MockK
+- [x] T005 Configure `AndroidManifest.xml` with INTERNET and ACCESS_NETWORK_STATE permissions
 
 ---
 
@@ -37,16 +37,16 @@
 
 **CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 [P] Create constants in `app/src/main/java/com/networktest/util/Constants.kt` (DEFAULT_PING_COUNT=20, MAX_HOPS=30, MAX_HISTORY=50, HOP_TIMEOUT_MS=3000)
-- [ ] T007 [P] Create data model classes: `PingResult.kt`, `TracerouteHop.kt`, `TracerouteResult.kt` in `app/src/main/java/com/networktest/data/model/`
-- [ ] T008 Implement Room database: `AppDatabase.kt`, `TestRecordDao.kt` in `app/src/main/java/com/networktest/data/database/`
-- [ ] T009 Create `TestRecord.kt` Room entity in `app/src/main/java/com/networktest/data/model/TestRecord.kt`
-- [ ] T010 Create `TestHistoryRepository.kt` in `app/src/main/java/com/networktest/data/repository/` with insert, getAll, deleteOldest operations
-- [ ] T011 Implement `NetworkUtils.kt` in `app/src/main/java/com/networktest/util/` with connectivity check, IPv4 validation, domain validation
-- [ ] T012 [P] Create navigation graph `res/navigation/nav_graph.xml` with destinations for Home, PingTest, TracerouteTest, History fragments
-- [ ] T013 Create `MainActivity.kt` in `app/src/main/java/com/networktest/MainActivity.kt` as host activity with NavHostFragment
-- [ ] T014 Create `HomeFragment.kt` + `HomeViewModel.kt` in `app/src/main/java/com/networktest/ui/home/` with navigation buttons to Ping, Traceroute, History
-- [ ] T015 Create layout `res/layout/fragment_home.xml` with navigation buttons
+- [x] T006 [P] Create constants in `app/src/main/java/com/networktest/util/Constants.kt` (DEFAULT_PING_COUNT=20, MAX_HOPS=30, MAX_HISTORY=50, HOP_TIMEOUT_MS=3000)
+- [x] T007 [P] Create data model classes: `PingResult.kt`, `TracerouteHop.kt`, `TracerouteResult.kt` in `app/src/main/java/com/networktest/data/model/`
+- [x] T008 Implement Room database: `AppDatabase.kt`, `TestRecordDao.kt` in `app/src/main/java/com/networktest/data/database/`
+- [x] T009 Create `TestRecord.kt` Room entity in `app/src/main/java/com/networktest/data/model/TestRecord.kt`
+- [x] T010 Create `TestHistoryRepository.kt` in `app/src/main/java/com/networktest/data/repository/` with insert, getAll, deleteOldest operations
+- [x] T011 Implement `NetworkUtils.kt` in `app/src/main/java/com/networktest/util/` with connectivity check, IPv4 validation, domain validation
+- [x] T012 [P] Create navigation graph `res/navigation/nav_graph.xml` with destinations for Home, PingTest, TracerouteTest, History fragments
+- [x] T013 Create `MainActivity.kt` in `app/src/main/java/com/networktest/MainActivity.kt` as host activity with NavHostFragment
+- [x] T014 Create `HomeFragment.kt` + `HomeViewModel.kt` in `app/src/main/java/com/networktest/ui/home/` with navigation buttons to Ping, Traceroute, History
+- [x] T015 Create layout `res/layout/fragment_home.xml` with navigation buttons
 
 **Checkpoint**: Foundation ready - app launches to home screen with navigation to all test pages. User story implementation can now begin.
 
@@ -60,19 +60,16 @@
 
 ### Unit Tests for User Story 1
 
-- [ ] T016 [P] [US1] Create `PingExecutorTest.kt` in `app/src/test/java/com/networktest/network/PingExecutorTest.kt` with mock Runtime.exec tests
-- [ ] T017 [P] [US1] Create `OutputParserTest.kt` in `app/src/test/java/com/networktest/network/OutputParserTest.kt` for ping output parsing (valid output, timeout, summary stats)
-- [ ] T018 [P] [US1] Create `NetworkUtilsTest.kt` in `app/src/test/java/com/networktest/util/NetworkUtilsTest.kt` for IPv4/domain validation
-
-### Implementation for User Story 1
-
-- [ ] T019 [US1] Implement `OutputParser.kt` in `app/src/main/java/com/networktest/network/OutputParser.kt` with ping output parsing (individual replies, summary statistics line)
-- [ ] T020 [US1] Implement `PingExecutor.kt` in `app/src/main/java/com/networktest/network/PingExecutor.kt` using Runtime.exec, emitting Flow<PingEvent> (InFlight, Success, Timeout, Complete with PingResult)
-- [ ] T021 [US1] Implement `PingTestViewModel.kt` in `app/src/main/java/com/networktest/ui/ping/PingTestViewModel.kt` with state management (target input, count/infinite mode, running state, result emission)
-- [ ] T022 [US1] Create layout `res/layout/fragment_ping_test.xml` with target input, count selector, infinite toggle, start/stop button, results list view
-- [ ] T023 [US1] Implement `PingTestFragment.kt` in `app/src/main/java/com/networktest/ui/ping/PingTestFragment.kt` with input validation, test execution, results display in list format
-- [ ] T024 [US1] Save PingResult to TestHistoryRepository on test completion in `PingTestViewModel.kt`
-- [ ] T025 [US1] Implement manual stop for infinite mode: cancel coroutine and display partial results
+- [x] T016 [P] [US1] Create `PingExecutorTest.kt` in `app/src/test/java/com/networktest/network/PingExecutorTest.kt` with mock Runtime.exec tests
+- [x] T017 [P] [US1] Create `OutputParserTest.kt` in `app/src/test/java/com/networktest/network/OutputParserTest.kt` for ping output parsing (valid output, timeout, summary stats)
+- [x] T018 [P] [US1] Create `NetworkUtilsTest.kt` in `app/src/test/java/com/networktest/util/NetworkUtilsTest.kt` for IPv4/domain validation
+- [x] T019 [US1] Implement `OutputParser.kt` in `app/src/main/java/com/networktest/network/OutputParser.kt` with ping output parsing (individual replies, summary statistics line)
+- [x] T020 [US1] Implement `PingExecutor.kt` in `app/src/main/java/com/networktest/network/PingExecutor.kt` using Runtime.exec, emitting Flow<PingEvent> (InFlight, Success, Timeout, Complete with PingResult)
+- [x] T021 [US1] Implement `PingTestViewModel.kt` in `app/src/main/java/com/networktest/ui/ping/PingTestViewModel.kt` with state management (target input, count/infinite mode, running state, result emission)
+- [x] T022 [US1] Create layout `res/layout/fragment_ping_test.xml` with target input, count selector, infinite toggle, start/stop button, results list view
+- [x] T023 [US1] Implement `PingTestFragment.kt` in `app/src/main/java/com/networktest/ui/ping/PingTestFragment.kt` with input validation, test execution, results display in list format
+- [x] T024 [US1] Save PingResult to TestHistoryRepository on test completion in `PingTestViewModel.kt`
+- [x] T025 [US1] Implement manual stop for infinite mode: cancel coroutine and display partial results
 
 **Checkpoint**: User Story 1 is fully functional - ping test runs from home screen with results displayed independently.
 
@@ -86,16 +83,13 @@
 
 ### Unit Tests for User Story 2
 
-- [ ] T026 [P] [US2] Add traceroute tests to `app/src/test/java/com/networktest/network/TracerouteExecutorTest.kt` with mock command output for hop discovery and timeout scenarios
-
-### Implementation for User Story 2
-
-- [ ] T027 [US2] Extend `OutputParser.kt` in `app/src/main/java/com/networktest/network/OutputParser.kt` with traceroute output parsing (GNU traceroute format and TTL-based ping fallback format)
-- [ ] T028 [US2] Implement `TracerouteExecutor.kt` in `app/src/main/java/com/networktest/network/TracerouteExecutor.kt` using Runtime.exec with system traceroute command, TTL-based ping fallback, emitting Flow<TracerouteEvent> (HopDiscovered, Complete, Timeout)
-- [ ] T029 [US2] Implement `TracerouteTestViewModel.kt` in `app/src/main/java/com/networktest/ui/traceroute/TracerouteTestViewModel.kt` with state management (target input, hop list, completion state)
-- [ ] T030 [US2] Create layout `res/layout/fragment_traceroute_test.xml` with target input, start button, live hop list view, completion status
-- [ ] T031 [US2] Implement `TracerouteTestFragment.kt` in `app/src/main/java/com/networktest/ui/traceroute/TracerouteTestFragment.kt` with input validation, dynamic hop display, auto-termination handling
-- [ ] T032 [US2] Save TracerouteResult to TestHistoryRepository on test completion in `TracerouteTestViewModel.kt`
+- [x] T026 [P] [US2] Add traceroute tests to `app/src/test/java/com/networktest/network/TracerouteExecutorTest.kt` with mock command output for hop discovery and timeout scenarios
+- [x] T027 [US2] Extend `OutputParser.kt` in `app/src/main/java/com/networktest/network/OutputParser.kt` with traceroute output parsing (GNU traceroute format and TTL-based ping fallback format)
+- [x] T028 [US2] Implement `TracerouteExecutor.kt` in `app/src/main/java/com/networktest/network/TracerouteExecutor.kt` using Runtime.exec with system traceroute command, TTL-based ping fallback, emitting Flow<TracerouteEvent> (HopDiscovered, Complete, Timeout)
+- [x] T029 [US2] Implement `TracerouteTestViewModel.kt` in `app/src/main/java/com/networktest/ui/traceroute/TracerouteTestViewModel.kt` with state management (target input, hop list, completion state)
+- [x] T030 [US2] Create layout `res/layout/fragment_traceroute_test.xml` with target input, start button, live hop list view, completion status
+- [x] T031 [US2] Implement `TracerouteTestFragment.kt` in `app/src/main/java/com/networktest/ui/traceroute/TracerouteTestFragment.kt` with input validation, dynamic hop display, auto-termination handling
+- [x] T032 [US2] Save TracerouteResult to TestHistoryRepository on test completion in `TracerouteTestViewModel.kt`
 
 **Checkpoint**: User Stories 1 AND 2 both work independently from the home screen.
 
@@ -113,21 +107,15 @@ Can be fully tested by running a test, verifying it appears in the history, and 
 
 ### Implementation for User Story 3 (Navigation Polish)
 
-- [ ] T033 [US3] Add error handling and loading states to `HomeFragment.kt` for navigation failures
-- [ ] T034 [US3] Implement back navigation handling in `MainActivity.kt` for proper fragment stack management
-
-### Implementation for User Story 4 (Test History)
-
-- [ ] T035 [P] [US4] Create layout `res/layout/fragment_history.xml` with RecyclerView for test history list
-- [ ] T036 [P] [US4] Create layout `res/layout/item_test_record.xml` for individual history row display
-- [ ] T037 [US4] Implement `HistoryViewModel.kt` in `app/src/main/java/com/networktest/ui/history/HistoryViewModel.kt` with Flow<List<TestRecord>> from TestHistoryRepository
-- [ ] T038 [US4] Implement `HistoryFragment.kt` in `app/src/main/java/com/networktest/ui/history/HistoryFragment.kt` with RecyclerView adapter displaying test type, target, timestamp, summary
-- [ ] T039 [US4] Implement automatic oldest-record removal in `TestHistoryRepository.kt` when inserting the 51st record
-
-### Instrumented Tests
-
-- [ ] T040 [US1] Create `PingTestFragmentTest.kt` in `app/src/androidTest/java/com/networktest/ui/PingTestFragmentTest.kt` for UI flow validation
-- [ ] T041 [US2] Create `TracerouteTestFragmentTest.kt` in `app/src/androidTest/java/com/networktest/ui/TracerouteTestFragmentTest.kt` for UI flow validation
+- [x] T033 [US3] Add error handling and loading states to `HomeFragment.kt` for navigation failures
+- [x] T034 [US3] Implement back navigation handling in `MainActivity.kt` for proper fragment stack management
+- [x] T035 [P] [US4] Create layout `res/layout/fragment_history.xml` with RecyclerView for test history list
+- [x] T036 [P] [US4] Create layout `res/layout/item_test_record.xml` for individual history row display
+- [x] T037 [US4] Implement `HistoryViewModel.kt` in `app/src/main/java/com/networktest/ui/history/HistoryViewModel.kt` with Flow<List<TestRecord>> from TestHistoryRepository
+- [x] T038 [US4] Implement `HistoryFragment.kt` in `app/src/main/java/com/networktest/ui/history/HistoryFragment.kt` with RecyclerView adapter displaying test type, target, timestamp, summary
+- [x] T039 [US4] Implement automatic oldest-record removal in `TestHistoryRepository.kt` when inserting the 51st record
+- [x] T040 [US1] Create `PingTestFragmentTest.kt` in `app/src/androidTest/java/com/networktest/ui/PingTestFragmentTest.kt` for UI flow validation
+- [x] T041 [US2] Create `TracerouteTestFragmentTest.kt` in `app/src/androidTest/java/com/networktest/ui/TracerouteTestFragmentTest.kt` for UI flow validation
 
 **Checkpoint**: All user stories are now independently functional.
 
@@ -137,11 +125,11 @@ Can be fully tested by running a test, verifying it appears in the history, and 
 
 **Purpose**: Improvements that affect multiple user stories
 
-- [ ] T042 [P] Add string resources for all UI text in `res/values/strings.xml`
-- [ ] T043 [P] Add color theme resources in `res/values/colors.xml` and `res/values/themes.xml`
-- [ ] T044 Implement error dialogs for unreachable targets, invalid input, and no-network scenarios across all test fragments
-- [ ] T045 Add progress indicators (loading spinners) during active ping and traceroute tests
-- [ ] T046 Validate quickstart.md workflow by building and running the app
+- [x] T042 [P] Add string resources for all UI text in `res/values/strings.xml`
+- [x] T043 [P] Add color theme resources in `res/values/colors.xml` and `res/values/themes.xml`
+- [x] T044 Implement error dialogs for unreachable targets, invalid input, and no-network scenarios across all test fragments
+- [x] T045 Add progress indicators (loading spinners) during active ping and traceroute tests
+- [x] T046 Validate quickstart.md workflow by building and running the app
 - [ ] T047 Run `./gradlew testDebugUnitTest` and fix any failing tests
 - [ ] T048 Run `./gradlew connectedAndroidTest` (requires device/emulator) and fix any failing UI tests
 

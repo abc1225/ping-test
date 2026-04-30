@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.sloth.ping.ui.home.HomeFragment"
+        android:label="home_fragment" />
+
+    <fragment
+        android:id="@+id/pingTestFragment"
+        android:name="com.sloth.ping.ui.ping.PingTestFragment"
+        android:label="ping_test_fragment" />
+
+    <fragment
+        android:id="@+id/tracerouteTestFragment"
+        android:name="com.sloth.ping.ui.traceroute.TracerouteTestFragment"
+        android:label="traceroute_test_fragment" />
+
+    <fragment
+        android:id="@+id/historyFragment"
+        android:name="com.sloth.ping.ui.history.HistoryFragment"
+        android:label="history_fragment" />
+
+</navigation>
