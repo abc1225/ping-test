@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "NetworkTest"
 include(":app")
+include(":library")
