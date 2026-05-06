@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -40,7 +41,11 @@ class TracerouteTestFragment : Fragment() {
 
         binding.btnStart.setOnClickListener {
             val currentState = viewModel.state.value
-            if (currentState !is TracerouteState.Running) {
+            if (currentState is TracerouteState.Running) {
+                // traceroute 无法取消，显示提示
+                Toast.makeText(requireContext(), "Traceroute is running and cannot be cancelled. Please wait.", Toast.LENGTH_LONG).show()
+            } else {
+                // 开始测试
                 viewModel.setTarget(binding.etTarget.text.toString())
                 binding.hopsContainer.removeAllViews()
                 binding.completionContainer.isVisible = false
@@ -59,10 +64,11 @@ class TracerouteTestFragment : Fragment() {
                         binding.tvStatus.isVisible = false
                     }
                     is TracerouteState.Running -> {
-                        binding.btnStart.isEnabled = false
+                        binding.btnStart.text = "Running..."
+                        binding.btnStart.isEnabled = false  // 禁用按钮，因为无法取消
                         binding.progressBar.isVisible = true
                         binding.tvStatus.isVisible = true
-                        binding.tvStatus.text = "Discovering route to ${viewModel.target.value}..."
+                        binding.tvStatus.text = "Discovering route to ${viewModel.target.value} (cannot be cancelled)"
                         binding.headerRow.isVisible = true
 
                         displayHops(state.hops)

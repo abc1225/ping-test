@@ -43,6 +43,9 @@ android {
 }
 
 dependencies {
+    // Library module
+    implementation project(':library')
+
     // AndroidX Core
     implementation libs.appcompat
     implementation libs.material

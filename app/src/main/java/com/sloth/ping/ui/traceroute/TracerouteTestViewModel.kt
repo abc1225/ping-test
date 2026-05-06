@@ -1,6 +1,7 @@
 package com.sloth.ping.ui.traceroute
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.sloth.ping.data.model.TestRecord
@@ -26,7 +27,7 @@ sealed class TracerouteState {
 
 class TracerouteTestViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val executor = TracerouteExecutor()
+    private var executor = TracerouteExecutor()
     private val repository = TestHistoryRepository(
         com.sloth.ping.data.database.AppDatabase.getDatabase(application).testRecordDao()
     )
@@ -36,6 +37,8 @@ class TracerouteTestViewModel(application: Application) : AndroidViewModel(appli
 
     private val _target = MutableStateFlow("")
     val target: StateFlow<String> = _target.asStateFlow()
+
+    private var currentJob: kotlinx.coroutines.Job? = null
 
     fun setTarget(value: String) {
         _target.value = value
@@ -54,10 +57,20 @@ class TracerouteTestViewModel(application: Application) : AndroidViewModel(appli
             return
         }
 
-        viewModelScope.launch {
+        // 如果已有测试在运行，不启动新的
+        if (currentJob != null && currentJob!!.isActive) {
+            _state.value = TracerouteState.Error("Traceroute is already running. Please wait for it to complete.")
+            return
+        }
+
+        // 创建新的 executor 实例
+        executor = TracerouteExecutor()
+        
+        currentJob = viewModelScope.launch {
             _state.value = TracerouteState.Running(emptyList())
 
             executor.executeTraceroute(target = targetValue).collect { event ->
+                Log.d("sloth TracerouteTestViewModel", "Log: $event")
                 when (event) {
                     is TracerouteEvent.HopDiscovered -> {
                         val currentState = _state.value
@@ -69,6 +82,7 @@ class TracerouteTestViewModel(application: Application) : AndroidViewModel(appli
                     is TracerouteEvent.Complete -> {
                         _state.value = TracerouteState.Complete(event.result)
                         saveToHistory(event.result)
+                        currentJob = null
                     }
                     is TracerouteEvent.Timeout -> {
                         val currentState = _state.value
@@ -82,6 +96,7 @@ class TracerouteTestViewModel(application: Application) : AndroidViewModel(appli
                         )
                         _state.value = TracerouteState.Complete(result)
                         saveToHistory(result)
+                        currentJob = null
                     }
                 }
             }
@@ -90,6 +105,23 @@ class TracerouteTestViewModel(application: Application) : AndroidViewModel(appli
 
     fun resetTest() {
         _state.value = TracerouteState.Idle
+    }
+
+    fun cancelTest() {
+        executor.cancel()
+        val currentState = _state.value
+        if (currentState is TracerouteState.Running) {
+            // 立即完成当前测试，显示已发现的跳数
+            val result = TracerouteResult(
+                target = _target.value,
+                hops = currentState.hops,
+                reachedDestination = false
+            )
+            _state.value = TracerouteState.Complete(result)
+            saveToHistory(result)
+        }
+        currentJob?.cancel()
+        currentJob = null
     }
 
     private fun saveToHistory(result: TracerouteResult) {

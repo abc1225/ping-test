@@ -7,12 +7,12 @@
 
 #define OUTPUT_LENGTH  10000
 
-#define TAG "traceroute-jni" // 这个是自定义的LOG的标识
-#define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG,TAG ,__VA_ARGS__) // 定义LOGD类型
-#define LOGI(...) __android_log_print(ANDROID_LOG_INFO,TAG ,__VA_ARGS__) // 定义LOGI类型
-#define LOGW(...) __android_log_print(ANDROID_LOG_WARN,TAG ,__VA_ARGS__) // 定义LOGW类型
-#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,TAG ,__VA_ARGS__) // 定义LOGE类型
-#define LOGF(...) __android_log_print(ANDROID_LOG_FATAL,TAG ,__VA_ARGS__) // 定义LOGF类型
+#define TAG "traceroute-jni"
+#define LOGD(...) __android_log_print(ANDROID_LOG_DEBUG,TAG ,__VA_ARGS__)
+#define LOGI(...) __android_log_print(ANDROID_LOG_INFO,TAG ,__VA_ARGS__)
+#define LOGW(...) __android_log_print(ANDROID_LOG_WARN,TAG ,__VA_ARGS__)
+#define LOGE(...) __android_log_print(ANDROID_LOG_ERROR,TAG ,__VA_ARGS__)
+#define LOGF(...) __android_log_print(ANDROID_LOG_FATAL,TAG ,__VA_ARGS__)
 
 JavaVM *g_jvm;
 static jobject j_java_cls;
@@ -30,18 +30,18 @@ jint JNI_OnLoad(JavaVM *vm, void *reserved) {
     return JNI_VERSION_1_6;
 }
 
+JNIEnv *JNU_GetEnv() {
+    JNIEnv *env;
+    (*g_jvm)->GetEnv(g_jvm, (void **) &env, JNI_VERSION_1_6);
+    return env;
+}
+
 void JNU_ThrowByName(JNIEnv *env, const char *name, const char *msg) {
     jclass cls = (*env)->FindClass(env, name);
     if (cls != NULL) {
         (*env)->ThrowNew(env, cls, msg);
     }
     (*env)->DeleteLocalRef(env, cls);
-}
-
-JNIEnv *JNU_GetEnv() {
-    JNIEnv *env;
-    (*g_jvm)->GetEnv(g_jvm, (void **) &env, JNI_VERSION_1_6);
-    return env;
 }
 
 void call_java_clear_result() {
@@ -52,7 +52,7 @@ void call_java_clear_result() {
                                                    "clearResult",
                                                    "()V");
     if (j_clear_result == NULL) {
-        LOGE("can't find clearResult() method. do you add proguard to proguard-rules.pro");
+        LOGE("can't find clearResult() method.");
         return;
     }
     (*env)->CallVoidMethod(env, j_java_cls, j_clear_result);
@@ -66,7 +66,7 @@ void call_java_append_result(const char *text) {
                                                        "appendResult",
                                                        "(Ljava/lang/String;)V");
     if (j_append_result == NULL) {
-        LOGE("can't find appendResult() method. do you add proguard to proguard-rules.pro");
+        LOGE("can't find appendResult() method.");
         return;
     }
     jstring message = (*jniEnv)->NewStringUTF(jniEnv, text);
@@ -79,7 +79,7 @@ int printf(const char *fmt, ...) {
     int cnt;
     va_start(argptr, fmt);
     char *buffer = (char *) malloc(OUTPUT_LENGTH);
-    memset(buffer, OUTPUT_LENGTH, 0);
+    memset(buffer, 0, OUTPUT_LENGTH);
     cnt = vsnprintf(buffer, OUTPUT_LENGTH, fmt, argptr);
     buffer[cnt] = '\0';
     call_java_append_result(buffer);
@@ -93,7 +93,7 @@ int fprintf(FILE *fp, const char *fmt, ...) {
     int cnt;
     va_start(argptr, fmt);
     char *buffer = (char *) malloc(OUTPUT_LENGTH);
-    memset(buffer, OUTPUT_LENGTH, 0);
+    memset(buffer, 0, OUTPUT_LENGTH);
     cnt = vsnprintf(buffer, OUTPUT_LENGTH, fmt, argptr);
     buffer[cnt] = '\0';
     LOGE("traceroute error message(fprintf): %s", buffer);
@@ -105,7 +105,7 @@ int fprintf(FILE *fp, const char *fmt, ...) {
 int vfprintf(FILE *fp, const char *fmt, va_list args) {
     int cnt;
     char *buffer = (char *) malloc(OUTPUT_LENGTH);
-    memset(buffer, OUTPUT_LENGTH, 0);
+    memset(buffer, 0, OUTPUT_LENGTH);
     cnt = vsnprintf(buffer, OUTPUT_LENGTH, fmt, args);
     buffer[cnt] = '\0';
     LOGE("traceroute error message(vfprintf): %s", buffer);
@@ -118,7 +118,6 @@ void perror(const char *msg) {
 }
 
 void exit(int status) {
-    // avoid some device crash. eg: vivo x7
     (*g_jvm)->DetachCurrentThread(g_jvm);
     exec_status = -3;
     LOGE("traceroute error to exit program, status:%d", status);
@@ -132,7 +131,6 @@ void *do_execute(void *args) {
         LOGE("AttachCurrentThread failed");
         return NULL;
     }
-    jniEnv = JNU_GetEnv();
 
     jint size = (*jniEnv)->GetArrayLength(jniEnv, j_argvs);
     LOGD("command size:%d", size);

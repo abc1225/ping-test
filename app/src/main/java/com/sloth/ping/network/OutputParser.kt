@@ -20,7 +20,10 @@ object OutputParser {
     private val PACKET_LOSS_PATTERN = Regex("(\\d+(?:\\.\\d+)?)% packet loss")
 
     private val TRACEROUTE_LINE_PATTERN = Regex(
-        "^\\s*(\\d+)\\s+(.*?)\\s+(\\d+(?:\\.\\d+)?)\\s*ms"
+        "^\\s*(\\d+)\\s+(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s*ms\\s+(\\d+(?:\\.\\d+)?)\\s*ms\\s+(\\d+(?:\\.\\d+)?)\\s*ms"
+    )
+    private val TRACEROUTE_SINGLE_RTT_PATTERN = Regex(
+        "^\\s*(\\d+)\\s+(.+?)\\s+(\\d+(?:\\.\\d+)?)\\s*ms"
     )
     private val TRACEROUTE_TIMEOUT_PATTERN = Regex("^\\s*(\\d+)\\s+\\*")
     private val TRACEROUTE_IP_PATTERN = Regex("\\((\\d+\\.\\d+\\.\\d+\\.\\d+)\\)")
@@ -97,11 +100,12 @@ object OutputParser {
             )
         }
 
+        // 先尝试匹配3个 RTT 的完整格式
         val hopMatch = TRACEROUTE_LINE_PATTERN.find(trimmed)
         if (hopMatch != null) {
             val hopNum = hopMatch.groupValues[1].toIntOrNull() ?: 0
             val rawInfo = hopMatch.groupValues[2].trim()
-            val rtt = hopMatch.groupValues[3].toDoubleOrNull()
+            val rtt = hopMatch.groupValues[3].toDoubleOrNull()  // 使用第一个 RTT
 
             val ipMatch = TRACEROUTE_IP_PATTERN.find(rawInfo)
             val ip = ipMatch?.groupValues?.get(1)
@@ -109,7 +113,27 @@ object OutputParser {
             val hostnameMatch = TRACEROUTE_HOSTNAME_PATTERN.find(rawInfo)
             val hostname = hostnameMatch?.groupValues?.get(1)?.trim()
 
-            val reached = ip == target
+            return TracerouteEvent.HopDiscovered(
+                TracerouteHop(
+                    hopNumber = hopNum, ipAddress = ip,
+                    hostname = hostname, rttMs = rtt, isTimeout = false
+                )
+            )
+        }
+        
+        // 尝试匹配单个 RTT 的格式
+        val singleRttMatch = TRACEROUTE_SINGLE_RTT_PATTERN.find(trimmed)
+        if (singleRttMatch != null) {
+            val hopNum = singleRttMatch.groupValues[1].toIntOrNull() ?: 0
+            val rawInfo = singleRttMatch.groupValues[2].trim()
+            val rtt = singleRttMatch.groupValues[3].toDoubleOrNull()
+
+            val ipMatch = TRACEROUTE_IP_PATTERN.find(rawInfo)
+            val ip = ipMatch?.groupValues?.get(1)
+
+            val hostnameMatch = TRACEROUTE_HOSTNAME_PATTERN.find(rawInfo)
+            val hostname = hostnameMatch?.groupValues?.get(1)?.trim()
+
             return TracerouteEvent.HopDiscovered(
                 TracerouteHop(
                     hopNumber = hopNum, ipAddress = ip,

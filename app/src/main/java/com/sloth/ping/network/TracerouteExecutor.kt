@@ -1,102 +1,90 @@
 package com.sloth.ping.network
 
 import com.sloth.ping.data.model.TracerouteEvent
-import com.sloth.ping.data.model.TracerouteHop
 import com.sloth.ping.data.model.TracerouteResult
-import com.sloth.ping.util.Constants.MAX_HOPS
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import com.wandroid.traceroute.SimpleTraceRouteCallback
+import com.wandroid.traceroute.TraceRoute
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.channelFlow
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.callbackFlow
 
 class TracerouteExecutor {
 
-    private companion object {
-        const val TIMEOUT_SECONDS = 3
+    private var isCancelled = false
+
+    fun executeTraceroute(target: String): Flow<TracerouteEvent> = callbackFlow {
+        val hops = mutableListOf<com.sloth.ping.data.model.TracerouteHop>()
+        isCancelled = false
+        
+        var currentHopNumber: Int? = null
+        var currentHopInfo: String? = null
+
+        fun processCurrentHop() {
+            if (currentHopNumber != null && currentHopInfo != null) {
+                val fullLine = "$currentHopNumber ${currentHopInfo!!.trim()}"
+                val event = OutputParser.parseTracerouteLine(fullLine, target)
+                if (event is TracerouteEvent.HopDiscovered) {
+                    hops.add(event.hop)
+                    trySend(event)
+                }
+                currentHopNumber = null
+                currentHopInfo = null
+            }
+        }
+
+        val callback = SimpleTraceRouteCallback()
+        
+        callback.update { text ->
+            if (isCancelled) return@update
+            
+            val trimmed = text.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("traceroute to")) {
+                return@update
+            }
+            
+            if (trimmed.matches(Regex("^\\d+$"))) {
+                processCurrentHop()
+                currentHopNumber = trimmed.toInt()
+                return@update
+            }
+            
+            if (currentHopNumber != null) {
+                currentHopInfo = if (currentHopInfo == null) trimmed else "${currentHopInfo} $trimmed"
+            }
+        }
+
+        callback.success {
+            if (isCancelled) {
+                close()
+                return@success
+            }
+            processCurrentHop()
+            val actuallyReached = hops.isNotEmpty() && !hops.last().isTimeout
+            trySend(TracerouteEvent.Complete(TracerouteResult(target, hops.toList(), actuallyReached)))
+            close()
+        }
+
+        callback.failed { _, _ ->
+            if (isCancelled) {
+                close()
+                return@failed
+            }
+            processCurrentHop()
+            trySend(TracerouteEvent.Complete(TracerouteResult(target, hops.toList(), false)))
+            close()
+        }
+
+        TraceRoute.setCallback(callback)
+        TraceRoute.traceRoute(target, async = true)
+
+        awaitClose {
+            isCancelled = true
+            TraceRoute.cancel()
+        }
     }
 
-    fun executeTraceroute(
-        target: String
-    ): Flow<TracerouteEvent> = channelFlow {
-        val hops = mutableListOf<TracerouteHop>()
-
-        try {
-            val nativeTraceroute = TracerouteNative.create()
-            val results = withContext(Dispatchers.IO) {
-                nativeTraceroute.performTraceroute(target, MAX_HOPS, TIMEOUT_SECONDS)
-            }
-
-            if (results.isEmpty()) {
-                hops.add(TracerouteHop(
-                    hopNumber = 1,
-                    ipAddress = null,
-                    hostname = null,
-                    rttMs = null,
-                    isTimeout = true
-                ))
-                send(TracerouteEvent.HopDiscovered(hops.last()))
-            } else {
-                for (hopData in results) {
-                    val hop = if (hopData.isTimeout) {
-                        TracerouteHop(
-                            hopNumber = hopData.hopNumber,
-                            ipAddress = null,
-                            hostname = null,
-                            rttMs = null,
-                            isTimeout = true
-                        )
-                    } else {
-                        TracerouteHop(
-                            hopNumber = hopData.hopNumber,
-                            ipAddress = hopData.ipAddress,
-                            hostname = hopData.hostname,
-                            rttMs = hopData.rttMs,
-                            isTimeout = false
-                        )
-                    }
-                    hops.add(hop)
-                    send(TracerouteEvent.HopDiscovered(hop))
-
-                    if (!hop.isTimeout && hop.ipAddress == target) {
-                        val result = TracerouteResult(
-                            target = target,
-                            hops = hops.toList(),
-                            reachedDestination = true
-                        )
-                        send(TracerouteEvent.Complete(result))
-                        return@channelFlow
-                    }
-                }
-            }
-
-            val lastHop = hops.lastOrNull()
-            val reachedDestination = lastHop?.ipAddress == target && !lastHop.isTimeout
-            
-            val result = TracerouteResult(
-                target = target,
-                hops = hops.toList(),
-                reachedDestination = reachedDestination
-            )
-            send(TracerouteEvent.Complete(result))
-
-        } catch (e: Exception) {
-            e.printStackTrace()
-            hops.add(TracerouteHop(
-                hopNumber = 1,
-                ipAddress = null,
-                hostname = null,
-                rttMs = null,
-                isTimeout = true
-            ))
-            send(TracerouteEvent.HopDiscovered(hops.last()))
-            
-            val result = TracerouteResult(
-                target = target,
-                hops = hops.toList(),
-                reachedDestination = false
-            )
-            send(TracerouteEvent.Complete(result))
-        }
+    fun cancel() {
+        isCancelled = true
+        TraceRoute.cancel()
     }
 }

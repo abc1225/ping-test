@@ -27,37 +27,32 @@ object TraceRoute {
     /**
      * to switch thread to android main thread
      */
-    private var handler: Handler = Handler(Looper.getMainLooper())
+    private val handler: Handler = Handler(Looper.getMainLooper())
 
     /**
-     * keep this method to use with java
-     *
-     * @param callback The callback that will run
+     * Cancel current traceroute by clearing callback
+     */
+    fun cancel() {
+        callback = null
+        result = null
+    }
+
+    /**
+     * Set callback to user
      */
     fun setCallback(callback: TraceRouteCallback?) {
         this.callback = callback
     }
 
     /**
-     * this method is for kotlin simplify code
-     *
-     * @param traceRouteCallback The callback that will run
-     */
-    fun setCallback(traceRouteCallback: SimpleTraceRouteCallback.() -> Unit) {
-        val simpleCallback = SimpleTraceRouteCallback()
-        simpleCallback.traceRouteCallback()
-        setCallback(simpleCallback)
-    }
-
-    /**
-     * call clearResult from jni, don't confusion this method
+     * call clearResult from jni
      */
     fun clearResult() {
         result = null
     }
 
     /**
-     * call appendResult from jni, don't confusion this method
+     * call appendResult from jni
      *
      * @param text current traceroute message
      */
@@ -78,17 +73,16 @@ object TraceRoute {
      * @param async synchronous or asynchronous execution
      * @return TraceRouteResult
      */
-    @Synchronized
     fun traceRoute(hostname: String, async: Boolean = false): TraceRouteResult? {
         val args = arrayOf("traceroute", hostname)
         if (async) {
             Thread({
                 traceRoute(args)
             }, "trace_route_thread").start()
+            return null
         } else {
             return traceRoute(args)
         }
-        return null
     }
 
     /**
@@ -97,8 +91,7 @@ object TraceRoute {
      * @param args traceroute commands args
      * @return TraceRouteResult
      */
-    @Synchronized
-    fun traceRoute(args: Array<String>): TraceRouteResult {
+    private fun traceRoute(args: Array<String>): TraceRouteResult {
         val traceRouteResult = TraceRouteResult.instance()
         traceRouteResult.code = execute(args)
         if (traceRouteResult.code == 0) {
