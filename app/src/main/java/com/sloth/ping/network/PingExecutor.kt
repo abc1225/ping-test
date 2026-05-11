@@ -29,27 +29,29 @@ class PingExecutor {
             send(PingEvent.InFlight(attempt, if (isInfinite) -1 else count))
 
             try {
-                val process = withContext(Dispatchers.IO) {
-                    Runtime.getRuntime().exec("ping -c 1 -W 3 $target")
-                }
+                val processResult = withContext(Dispatchers.IO) {
+                    val process = Runtime.getRuntime().exec("ping -c 1 -W 3 $target")
 
-                val reader = BufferedReader(InputStreamReader(process.inputStream))
-                var line: String?
-                var foundRtt: Double? = null
+                    val reader = BufferedReader(InputStreamReader(process.inputStream))
+                    var line: String?
+                    var foundRtt: Double? = null
 
-                while (reader.readLine().also { line = it } != null) {
-                    val event = OutputParser.parsePingLine(line!!)
-                    if (event is PingEvent.Success) {
-                        foundRtt = event.rttMs
+                    while (reader.readLine().also { line = it } != null) {
+                        val event = OutputParser.parsePingLine(line!!)
+                        if (event is PingEvent.Success) {
+                            foundRtt = event.rttMs
+                        }
                     }
+
+                    reader.close()
+                    process.waitFor()
+
+                    foundRtt
                 }
 
-                reader.close()
-                process.waitFor()
-
-                if (foundRtt != null) {
-                    rttValues.add(foundRtt!!)
-                    send(PingEvent.Success(attempt, foundRtt!!))
+                if (processResult != null) {
+                    rttValues.add(processResult)
+                    send(PingEvent.Success(attempt, processResult))
                 } else {
                     send(PingEvent.Timeout(attempt))
                 }
