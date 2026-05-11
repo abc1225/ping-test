@@ -55,6 +55,9 @@ class PingTestFragment : Fragment() {
                 viewModel.stopTest()
             } else {
                 viewModel.setTarget(binding.etTarget.text.toString())
+                val pingCountText = binding.etPingCount.text.toString()
+                val pingCount = pingCountText.toIntOrNull() ?: com.sloth.ping.util.Constants.DEFAULT_PING_COUNT
+                viewModel.setPingCount(pingCount)
                 liveResultsText.clear()
                 binding.tvResults.text = ""
                 binding.statsContainer.isVisible = false
